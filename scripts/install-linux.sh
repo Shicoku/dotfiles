@@ -41,4 +41,4 @@ link_file "$DOTFILES_DIR/linux/bash/.bashrc" "$HOME/.bashrc"
 link_file "$DOTFILES_DIR/linux/zsh/.zshrc" "$HOME/.zshrc"
 
 echo "Installation completed!"
-echo "Restart your terminal or run: source ~/.bashrc"
+echo "Restart your terminal or run: source ~/.zshrc"
