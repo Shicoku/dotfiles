@@ -1,0 +1,73 @@
+{
+  "cli_default_open_behavior": "existing_window",
+  "icon_theme": "Material Icon Theme",
+  "git_panel": {
+    "dock": "left"
+  },
+  "agent": {
+    "threads_sidebar": {
+      "position": "right"
+    },
+    "dock": "right",
+    "favorite_models": [],
+    "model_parameters": []
+  },
+  "show_whitespaces": "all",
+  "project_panel": {
+    "dock": "left"
+  },
+  "minimap": {
+    "show": "always"
+  },
+  "format_on_save": "on",
+  "tab_size": 2,
+  "agent_servers": {
+    "github-copilot-cli": {
+      "type": "registry"
+    },
+    "codex-acp": {
+      "type": "registry"
+    }
+  },
+  "base_keymap": "VSCode",
+  "ui_font_size": 16,
+  "ui_font_family": "JetBrains Mono",
+  "buffer_font_size": 15,
+  "buffer_font_fallbacks": ["Noto Sans JP"],
+  "buffer_font_weight": 400,
+  "buffer_line_height": "comfortable",
+  "theme": {
+    "mode": "system",
+    "light": "One Light",
+    "dark": "GitHub Dark Dimmed"
+  },
+  "tabs": {
+    "file_icons": true,
+    "git_status": true
+  },
+  "autosave": "on_window_change",
+  "soft_wrap": "none",
+  "languages": {
+    "Rust": {
+      "format_on_save": "on",
+      "formatter": "language_server",
+      "tab_size": 4
+    },
+    "JavaScript": {
+      "formatter": "language_server",
+      "format_on_save": "on"
+    },
+    "TypeScript": {
+      "formatter": "language_server",
+      "format_on_save": "on"
+    },
+    "TSX": {
+      "formatter": "language_server",
+      "format_on_save": "on"
+    },
+    "JSON": {
+      "formatter": "language_server",
+      "format_on_save": "on"
+    }
+  }
+}
