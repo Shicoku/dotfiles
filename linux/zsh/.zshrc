@@ -1,0 +1,26 @@
+# Load shared aliases
+DOTFILES_DIR="$HOME/dotfiles"
+
+if [ -f "$DOTFILES_DIR/shared/aliases/common.sh" ]; then
+    source "$DOTFILES_DIR/shared/aliases/common.sh"
+fi
+
+# History
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=10000
+SAVEHIST=20000
+
+setopt HIST_IGNORE_ALL_DUPS
+setopt HIST_IGNORE_SPACE
+setopt SHARE_HISTORY
+setopt AUTO_CD
+setopt INTERACTIVE_COMMENTS
+
+# Completion
+autoload -Uz compinit
+compinit
+
+# Prompt
+autoload -Uz colors
+colors
+PROMPT='%F{cyan}%n@%m%f:%F{blue}%~%f %# '
