@@ -27,4 +27,6 @@ source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 # Prompt
 autoload -Uz colors
 colors
-PROMPT='%F{cyan}%n@%m%f:%F{blue}%~%f %# '
+# Starship
+eval "$(starship init zsh)"
+# PROMPT='%F{cyan}%n@%m%f:%F{blue}%~%f %# '
