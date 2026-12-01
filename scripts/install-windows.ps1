@@ -126,7 +126,6 @@ function Install-ZedConfig
 }
 
 Install-ZedConfig "settings.json"
-Install-ZedConfig "keymap.json"
 
 # ----------------------------------------
 # Complete
