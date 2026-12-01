@@ -1,3 +1,5 @@
+# ni compatibility
+Remove-Item Alias:ni -Force -ErrorAction Ignore
 
 # Navigation
 function ..
@@ -37,18 +39,4 @@ function croot
   {
     Set-Location $root
   }
-}
-
-# Bun
-function b
-{ bun
-}
-function bi
-{ bun install
-}
-function br
-{ bun run
-}
-function ba
-{ bun add
 }
