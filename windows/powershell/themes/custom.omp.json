@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 3,
+  "final_space": true,
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "os",
+          "style": "diamond",
+          "leading_diamond": "\uE0B6",
+          "foreground": "#ECEFF4",
+          "background": "#5E81AC",
+          "template": " {{ .Icon }} "
+        },
+        {
+          "type": "path",
+          "style": "powerline",
+          "foreground": "#ECEFF4",
+          "background": "#5E81AC",
+          "powerline_symbol": "\uE0B0",
+          "template": " {{ .Path }} ",
+          "properties": {
+            "style": "folder"
+          }
+        },
+        {
+          "type": "git",
+          "style": "diamond",
+          "foreground": "#2E3440",
+          "background": "#A3BE8C",
+          "trailing_diamond": "\uE0B0",
+          "template": " {{ .HEAD }}{{ if .Working.Changed }} *{{ end }} "
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "#88C0D0",
+          "template": "❯ "
+        }
+      ]
+    }
+  ]
+}

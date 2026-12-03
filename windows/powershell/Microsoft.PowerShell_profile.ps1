@@ -40,3 +40,7 @@ function croot
     Set-Location $root
   }
 }
+
+# Oh My Posh
+$ompConfig = Join-Path $PSScriptRoot "themes/custom.omp.json"
+oh-my-posh init pwsh --config $ompConfig | Invoke-Expression
