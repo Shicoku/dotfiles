@@ -131,6 +131,61 @@ function Install-Config
   Write-Host "$Name linked." -ForegroundColor Green
 }
 
+
+# ----------------------------------------
+# Nerd Font
+# ----------------------------------------
+
+$FontName = "JetBrainsMono"
+
+# Oh My Posh の確認
+$OhMyPosh = Get-Command oh-my-posh -ErrorAction SilentlyContinue
+
+if (!$OhMyPosh)
+{
+  throw "Oh My Posh is not installed. Please install it first."
+}
+
+# フォントのインストール状況を確認
+$FontRegistryPaths = @(
+  "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts",
+  "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+)
+
+$FontInstalled = $false
+
+foreach ($RegistryPath in $FontRegistryPaths)
+{
+  if (Test-Path $RegistryPath)
+  {
+    $FontNames = (Get-ItemProperty $RegistryPath).PSObject.Properties.Name
+
+    if ($FontNames -match "JetBrainsMono")
+    {
+      $FontInstalled = $true
+      break
+    }
+  }
+}
+
+if ($FontInstalled)
+{
+  Write-Host "JetBrainsMono Nerd Font already installed." -ForegroundColor DarkGray
+} else
+{
+  Write-Host "Installing JetBrainsMono Nerd Font..." -ForegroundColor Cyan
+
+  & $OhMyPosh.Source font install $FontName
+
+  if ($LASTEXITCODE -ne 0)
+  {
+    throw "Failed to install JetBrainsMono Nerd Font."
+  }
+
+  Write-Host "JetBrainsMono Nerd Font installed." -ForegroundColor Green
+}
+
+
 # ----------------------------------------
 # Zed configuration
 # ----------------------------------------
