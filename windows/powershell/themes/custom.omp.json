@@ -8,31 +8,64 @@
       "alignment": "left",
       "segments": [
         {
-          "type": "os",
-          "style": "diamond",
-          "leading_diamond": "\uE0B6",
-          "foreground": "#ECEFF4",
-          "background": "#5E81AC",
-          "template": " {{ .Icon }} "
-        },
-        {
           "type": "path",
-          "style": "powerline",
+          "style": "{{ if .Segments.Git }}powerline{{ else }}diamond{{ end }}",
           "foreground": "#ECEFF4",
           "background": "#5E81AC",
-          "powerline_symbol": "\uE0B0",
-          "template": " {{ .Path }} ",
-          "properties": {
-            "style": "folder"
-          }
+          "leading_diamond": "\ue0b6",
+          "leading_powerline_symbol": "\ue0b6",
+          "trailing_diamond": "\ue0b0",
+          "powerline_symbol": "\ue0b0",
+          "template": " {{ if .Segments.Git }}{{ .Segments.Git.RepoName }}{{ if ne .Segments.Git.RelativeDir \".\" }}\\{{ .Format .Segments.Git.RelativeDir }}{{ end }}{{ else }}{{ .Path }}{{ end }} "
         },
         {
           "type": "git",
-          "style": "diamond",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
           "foreground": "#2E3440",
           "background": "#A3BE8C",
-          "trailing_diamond": "\uE0B0",
-          "template": " {{ .HEAD }}{{ if .Working.Changed }} *{{ end }} "
+          "background_templates": [
+            "{{ if and (gt .Ahead 0) (gt .Behind 0) }}#B48EAD{{ end }}",
+            "{{ if gt .Ahead 0 }}#B48EAD{{ end }}",
+            "{{ if gt .Behind 0 }}#88C0D0{{ end }}",
+            "{{ if or .Working.Changed .Staging.Changed }}#EBCB8B{{ end }}"
+          ],
+          "options": {
+            "branch_icon": "\ue725 ",
+            "fetch_status": true,
+            "fetch_upstream_icon": true
+          },
+          "template": " {{ .HEAD }}{{ if .Working.Changed }} {{ .Working.String }}{{ end }}{{ if and .Working.Changed .Staging.Changed }} |{{ end }}{{ if .Staging.Changed }} <#BF616A>\uf046 {{ .Staging.String }}</>{{ end }} "
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "right",
+      "segments": [
+        {
+          "type": "root",
+          "style": "diamond",
+          "foreground": "#FFFFFF",
+          "background": "#BF616A",
+          "leading_diamond": " ",
+          "template": " \uf0e7 "
+        },
+        {
+          "type": "node",
+          "style": "diamond",
+          "foreground": "#ECEFF4",
+          "background": "#3B4252",
+          "leading_diamond": "\ue0b6",
+          "trailing_diamond": "\ue0b4",
+          "options": {
+            "fetch_package_manager": true,
+            "npm_icon": "<#BF616A>\ue71e</>",
+            "yarn_icon": "<#81A1C1>\ue6a7</>",
+            "pnpm_icon": "<#EBCB8B>\ue865</>",
+            "bun_icon": "<#E5E9F0>\ue76f</>"
+          },
+          "template": " \ue718 {{ if .PackageManagerIcon }}{{ .PackageManagerIcon }} {{ end }}{{ .Full }} "
         }
       ]
     },
@@ -45,7 +78,19 @@
           "type": "text",
           "style": "plain",
           "foreground": "#88C0D0",
-          "template": "❯ "
+          "template": "\u2570\u2500"
+        },
+        {
+          "type": "status",
+          "style": "plain",
+          "foreground": "#88C0D0",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}#BF616A{{ end }}"
+          ],
+          "options": {
+            "always_enabled": true
+          },
+          "template": "{{ if gt .Code 0 }}\u2717{{ else }}\u276f{{ end }} "
         }
       ]
     }
