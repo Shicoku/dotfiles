@@ -67,24 +67,23 @@ $Marker
 Write-Host "PowerShell profile installed." -ForegroundColor Green
 
 # ----------------------------------------
-# Zed configuration
+# Shared configuration installer
 # ----------------------------------------
 
-$ZedDir = Join-Path $env:APPDATA "Zed"
-$ZedSource = Join-Path $Dotfiles "editors/zed"
-$ZedBackup = Join-Path $HOME ".dotfiles-backup/zed"
+$BackupRoot = Join-Path $HOME ".dotfiles-backup"
 
-New-Item -ItemType Directory -Path $ZedDir -Force | Out-Null
-
-function Install-ZedConfig
+function Install-Config
 {
   param(
     [Parameter(Mandatory)]
+    [string]$Source,
+
+    [Parameter(Mandatory)]
+    [string]$Target,
+
+    [Parameter(Mandatory)]
     [string]$Name
   )
-
-  $Source = Join-Path $ZedSource $Name
-  $Target = Join-Path $ZedDir $Name
 
   if (!(Test-Path $Source))
   {
@@ -93,6 +92,12 @@ function Install-ZedConfig
   }
 
   $Source = (Resolve-Path $Source).Path
+  $TargetDir = Split-Path -Parent $Target
+
+  if (!(Test-Path $TargetDir))
+  {
+    New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null
+  }
 
   if (Test-Path $Target)
   {
@@ -110,10 +115,11 @@ function Install-ZedConfig
       }
     }
 
-    New-Item -ItemType Directory -Path $ZedBackup -Force | Out-Null
+    $BackupDir = Join-Path $BackupRoot $Name
+    New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
 
     $Timestamp = Get-Date -Format "yyyyMMddHHmmssffff"
-    $Backup = Join-Path $ZedBackup "$Name.$Timestamp"
+    $Backup = Join-Path $BackupDir "$Timestamp"
 
     Move-Item -LiteralPath $Target -Destination $Backup
 
@@ -125,7 +131,31 @@ function Install-ZedConfig
   Write-Host "$Name linked." -ForegroundColor Green
 }
 
-Install-ZedConfig "settings.json"
+# ----------------------------------------
+# Zed configuration
+# ----------------------------------------
+
+$ZedDir = Join-Path $env:APPDATA "Zed"
+$ZedSource = Join-Path $Dotfiles "editors/zed"
+
+Install-Config `
+  -Source (Join-Path $ZedSource "settings.json") `
+  -Target (Join-Path $ZedDir "settings.json") `
+  -Name "zed/settings.json"
+
+# ----------------------------------------
+# Windows Terminal configuration
+# ----------------------------------------
+
+$WindowsTerminalSource = Join-Path $Dotfiles "windows/windows-terminal/settings.json"
+
+$WindowsTerminalTarget = Join-Path $env:LOCALAPPDATA `
+  "Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json"
+
+Install-Config `
+  -Source $WindowsTerminalSource `
+  -Target $WindowsTerminalTarget `
+  -Name "windows-terminal/settings.json"
 
 # ----------------------------------------
 # Complete
