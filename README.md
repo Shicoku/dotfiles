@@ -47,20 +47,17 @@ git clone https://github.com/Shicoku/dotfiles.git
 cd dotfiles
 ```
 
-#### 2. 必要なツールのインストール
+#### 2. 必要な環境の準備
 
-以下のツールを事前にインストールしてください。
+以下を事前に用意してください。
 
-- [PowerShell 7](https://github.com/PowerShell/PowerShell)
+- [Git](https://git-scm.com/)
 - [Windows Terminal](https://github.com/microsoft/terminal)
-- [Oh My Posh](https://ohmyposh.dev/)
-- [Zed](https://zed.dev/)（任意）
+- [WinGet](https://learn.microsoft.com/windows/package-manager/winget/)
 
-Oh My Posh は以下のコマンドでインストールできます。
+[Zed](https://zed.dev/) は任意です。
 
-```powershell
-winget install JanDeDobbeleer.OhMyPosh -s winget
-```
+PowerShell 7、Oh My Posh、JetBrainsMono Nerd Font はセットアップスクリプトで自動的にインストールされます。
 
 #### 3. Windows の開発者モードを有効にする
 
@@ -74,11 +71,13 @@ Windows の設定から開発者モードを有効にしてください。
 .\scripts\install-windows.ps1
 ```
 
-セットアップスクリプトによって、以下の設定が自動的に適用されます。
+セットアップスクリプトによって、以下が自動的に適用されます。
 
-- Git の共通設定
-- PowerShell Profile
+- PowerShell 7 のインストール
+- Oh My Posh のインストール
 - JetBrainsMono Nerd Font のインストール
+- Git の共通設定
+- PowerShell 7 Profile の登録
 - Zed の設定
 - Windows Terminal の設定
 
@@ -86,7 +85,7 @@ Windows の設定から開発者モードを有効にしてください。
 
 設定を反映するため、Windows Terminal を再起動してください。
 
-JetBrainsMono Nerd Font が適用され、Oh My Posh のプロンプトが正しく表示されることを確認してください。
+PowerShell 7 を起動し、Oh My Posh のプロンプトと JetBrainsMono Nerd Font が正しく表示されることを確認してください。
 
 ### Linux / WSL / Raspberry Pi
 
@@ -199,7 +198,7 @@ Windows・Linux ともに同じディレクトリ名を使用します。
 - Git のユーザー名やメールアドレスなど、個人環境に依存する設定は各環境で管理します。
 - API キー、トークン、パスワードなどの機密情報はリポジトリに含めないでください。
 - シンボリックリンクを使用するため、セットアップ先の環境に応じた権限や設定が必要です。
-- Windows のセットアップでは Oh My Posh と JetBrainsMono Nerd Font を使用します。
+- Windows のセットアップでは PowerShell 7、Oh My Posh、JetBrainsMono Nerd Font を自動インストールします。
 - Linux 系の環境では Starship を使用します。
 - Zsh のプラグインは OS のパッケージマネージャーから別途インストールする必要があります。
 - 設定ファイルの変更は、各ツールの動作に影響する場合があります。
