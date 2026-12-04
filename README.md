@@ -6,7 +6,9 @@
 - PowerShell / Bash / Zsh の設定
 - 共通エイリアス・便利関数
 - Zed のエディタ設定
-- Starship のプロンプト設定
+- Windows Terminal の設定
+- Oh My Posh / Starship のプロンプト設定
+- Nerd Font の自動インストール
 - Zsh の便利なプラグイン
 - セットアップスクリプトによる設定の自動適用
 - 既存設定の自動バックアップ
@@ -14,43 +16,77 @@
 
 ## Supported environments
 
-| Environment  | Shell      | Status |
-| ------------ | ---------- | ------ |
-| Windows      | PowerShell | 対応   |
-| WSL          | Bash / Zsh | 対応   |
-| Raspberry Pi | Zsh        | 対応   |
+| Environment  | Shell      | Terminal         | Prompt     | Status |
+| ------------ | ---------- | ---------------- | ---------- | ------ |
+| Windows      | PowerShell | Windows Terminal | Oh My Posh | 対応   |
+| WSL          | Bash / Zsh | 任意             | Starship   | 対応   |
+| Raspberry Pi | Zsh        | 任意             | Starship   | 対応   |
 
 ## Managed tools
 
-| Tool       | Configuration     |
-| ---------- | ----------------- |
-| Git        | `.gitconfig`      |
-| PowerShell | Profile           |
-| Bash       | `.bashrc`         |
-| Zsh        | `.zshrc`          |
-| Starship   | `starship.toml`   |
-| Zed        | Settings / Keymap |
+| Tool             | Configuration     |
+| ---------------- | ----------------- |
+| Git              | `.gitconfig`      |
+| PowerShell       | Profile           |
+| Bash             | `.bashrc`         |
+| Zsh              | `.zshrc`          |
+| Windows Terminal | `settings.json`   |
+| Oh My Posh       | `custom.omp.json` |
+| Starship         | `starship.toml`   |
+| Zed              | Settings / Keymap |
+| Nerd Font        | JetBrainsMono NFM |
 
 ## Installation
 
 ### Windows
 
-1. リポジトリをクローンします。
+#### 1. リポジトリのクローン
 
-   ```powershell
-   git clone https://github.com/Shicoku/dotfiles.git
-   cd dotfiles
-   ```
+```powershell
+git clone https://github.com/Shicoku/dotfiles.git
+cd dotfiles
+```
 
-2. Windows の開発者モードを有効にします。
+#### 2. 必要なツールのインストール
 
-   シンボリックリンクの作成に必要です。
+以下のツールを事前にインストールしてください。
 
-3. セットアップスクリプトを実行します。
+- [PowerShell 7](https://github.com/PowerShell/PowerShell)
+- [Windows Terminal](https://github.com/microsoft/terminal)
+- [Oh My Posh](https://ohmyposh.dev/)
+- [Zed](https://zed.dev/)（任意）
 
-   ```powershell
-   .\scripts\install-windows.ps1
-   ```
+Oh My Posh は以下のコマンドでインストールできます。
+
+```powershell
+winget install JanDeDobbeleer.OhMyPosh -s winget
+```
+
+#### 3. Windows の開発者モードを有効にする
+
+シンボリックリンクの作成に必要です。
+
+Windows の設定から開発者モードを有効にしてください。
+
+#### 4. セットアップスクリプトの実行
+
+```powershell
+.\scripts\install-windows.ps1
+```
+
+セットアップスクリプトによって、以下の設定が自動的に適用されます。
+
+- Git の共通設定
+- PowerShell Profile
+- JetBrainsMono Nerd Font のインストール
+- Zed の設定
+- Windows Terminal の設定
+
+#### 5. Windows Terminal の再起動
+
+設定を反映するため、Windows Terminal を再起動してください。
+
+JetBrainsMono Nerd Font が適用され、Oh My Posh のプロンプトが正しく表示されることを確認してください。
 
 ### Linux / WSL / Raspberry Pi
 
@@ -130,13 +166,13 @@ bash scripts/install-linux.sh
 
 #### 7. 設定の再読み込み
 
-Zsh を使用している場合は、以下を実行します。
+Zsh を使用している場合：
 
 ```zsh
 source ~/.zshrc
 ```
 
-Bash の場合は以下を実行します。
+Bash の場合：
 
 ```bash
 source ~/.bashrc
@@ -163,8 +199,9 @@ Windows・Linux ともに同じディレクトリ名を使用します。
 - Git のユーザー名やメールアドレスなど、個人環境に依存する設定は各環境で管理します。
 - API キー、トークン、パスワードなどの機密情報はリポジトリに含めないでください。
 - シンボリックリンクを使用するため、セットアップ先の環境に応じた権限や設定が必要です。
+- Windows のセットアップでは Oh My Posh と JetBrainsMono Nerd Font を使用します。
+- Linux 系の環境では Starship を使用します。
 - Zsh のプラグインは OS のパッケージマネージャーから別途インストールする必要があります。
-- Starship は別途インストールが必要です。
 - 設定ファイルの変更は、各ツールの動作に影響する場合があります。
 
 ---

@@ -2,36 +2,128 @@
 $ErrorActionPreference = "Stop"
 
 $Dotfiles = Split-Path -Parent $PSScriptRoot
+$BackupRoot = Join-Path $HOME ".dotfiles-backup"
 
 Write-Host "Installing dotfiles for Windows..." -ForegroundColor Cyan
+
+# ----------------------------------------
+# Package installation
+# ----------------------------------------
+
+$Winget = Get-Command winget -ErrorAction SilentlyContinue
+
+if (!$Winget)
+{
+  throw "winget is not installed. Please install App Installer first."
+}
+
+function Install-WingetPackage
+{
+  param(
+    [Parameter(Mandatory)]
+    [string]$Id,
+
+    [Parameter(Mandatory)]
+    [string]$Command
+  )
+
+  if (Get-Command $Command -ErrorAction SilentlyContinue)
+  {
+    Write-Host "$Id already installed." -ForegroundColor DarkGray
+    return
+  }
+
+  Write-Host "Installing $Id..." -ForegroundColor Cyan
+
+  & winget install `
+    --id $Id `
+    --exact `
+    --source winget `
+    --accept-package-agreements `
+    --accept-source-agreements `
+    --silent
+
+  if ($LASTEXITCODE -ne 0)
+  {
+    throw "Failed to install $Id."
+  }
+
+  # PATHを再読み込み
+  $MachinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
+  $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
+
+  $env:PATH = "$MachinePath;$UserPath"
+
+  if (!(Get-Command $Command -ErrorAction SilentlyContinue))
+  {
+    Write-Host "Warning: $Command was installed but is not available in this session." -ForegroundColor Yellow
+  }
+
+  Write-Host "$Id installed." -ForegroundColor Green
+}
+
+# PowerShell 7
+Install-WingetPackage `
+  -Id "Microsoft.PowerShell" `
+  -Command "pwsh"
+
+# Oh My Posh
+Install-WingetPackage `
+  -Id "JanDeDobbeleer.OhMyPosh" `
+  -Command "oh-my-posh"
+
 
 # ----------------------------------------
 # Git configuration
 # ----------------------------------------
 
-$GitConfig = (Resolve-Path (Join-Path $Dotfiles "shared/git/.gitconfig")).Path
-$GitConfig = $GitConfig.Replace("\", "/")
-
-$ExistingIncludes = @(git config --global --get-all include.path 2>$null)
-
-if ($LASTEXITCODE -ne 0)
+if (!(Get-Command git -ErrorAction SilentlyContinue))
 {
-  $ExistingIncludes = @()
+  throw "Git is not installed. Please install Git first."
 }
 
-if ($ExistingIncludes -notcontains $GitConfig)
+$GitConfig = Join-Path $Dotfiles "shared/git/.gitconfig"
+
+if (Test-Path $GitConfig)
 {
-  git config --global --add include.path $GitConfig
+  $GitConfig = (Resolve-Path $GitConfig).Path
+  $GitConfig = $GitConfig.Replace("\", "/")
+
+  $ExistingIncludes = @(git config --global --get-all include.path 2>$null)
+
+  if ($LASTEXITCODE -ne 0)
+  {
+    $ExistingIncludes = @()
+  }
+
+  if ($ExistingIncludes -notcontains $GitConfig)
+  {
+    git config --global --add include.path $GitConfig
+  }
+
+  Write-Host "Git configuration installed." -ForegroundColor Green
+} else
+{
+  Write-Host "Skipped: Git configuration not found." -ForegroundColor DarkGray
 }
 
-Write-Host "Git configuration installed." -ForegroundColor Green
 
 # ----------------------------------------
-# PowerShell profile
+# PowerShell 7 profile
 # ----------------------------------------
 
-$ProfileScript = (Resolve-Path (Join-Path $Dotfiles "windows/powershell/Microsoft.PowerShell_profile.ps1")).Path
-$ProfilePath = $PROFILE
+$ProfileScript = Join-Path $Dotfiles "windows/powershell/Microsoft.PowerShell_profile.ps1"
+
+if (!(Test-Path $ProfileScript))
+{
+  throw "PowerShell profile not found: $ProfileScript"
+}
+
+$ProfileScript = (Resolve-Path $ProfileScript).Path
+
+# PowerShell 7のプロファイルを指定
+$Documents = [Environment]::GetFolderPath("MyDocuments")
+$ProfilePath = Join-Path $Documents "PowerShell/Microsoft.PowerShell_profile.ps1"
 $ProfileDir = Split-Path -Parent $ProfilePath
 
 if (!(Test-Path $ProfileDir))
@@ -64,13 +156,63 @@ $Marker
 "@
 }
 
-Write-Host "PowerShell profile installed." -ForegroundColor Green
+Write-Host "PowerShell 7 profile installed." -ForegroundColor Green
+
+
+# ----------------------------------------
+# Nerd Font
+# ----------------------------------------
+
+$FontRegistryPaths = @(
+  "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts",
+  "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+)
+
+$FontInstalled = $false
+
+foreach ($RegistryPath in $FontRegistryPaths)
+{
+  if (Test-Path $RegistryPath)
+  {
+    $FontProperties = (Get-ItemProperty $RegistryPath).PSObject.Properties
+
+    foreach ($Property in $FontProperties)
+    {
+      if ($Property.Name -match "JetBrainsMono.*(Nerd Font|NFM)")
+      {
+        $FontInstalled = $true
+        break
+      }
+    }
+  }
+
+  if ($FontInstalled)
+  {
+    break
+  }
+}
+
+if ($FontInstalled)
+{
+  Write-Host "JetBrainsMono Nerd Font already installed." -ForegroundColor DarkGray
+} else
+{
+  Write-Host "Installing JetBrainsMono Nerd Font..." -ForegroundColor Cyan
+
+  & oh-my-posh font install JetBrainsMono
+
+  if ($LASTEXITCODE -ne 0)
+  {
+    throw "Failed to install JetBrainsMono Nerd Font."
+  }
+
+  Write-Host "JetBrainsMono Nerd Font installed." -ForegroundColor Green
+}
+
 
 # ----------------------------------------
 # Shared configuration installer
 # ----------------------------------------
-
-$BackupRoot = Join-Path $HOME ".dotfiles-backup"
 
 function Install-Config
 {
@@ -99,13 +241,14 @@ function Install-Config
     New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null
   }
 
-  if (Test-Path $Target)
-  {
-    $Item = Get-Item $Target -Force
+  # 壊れたシンボリックリンクも検出する
+  $TargetItem = Get-Item -LiteralPath $Target -Force -ErrorAction SilentlyContinue
 
-    if ($Item.LinkType -eq "SymbolicLink")
+  if ($TargetItem)
+  {
+    if ($TargetItem.LinkType -eq "SymbolicLink")
     {
-      $CurrentTarget = [System.IO.Path]::GetFullPath($Item.Target)
+      $CurrentTarget = [System.IO.Path]::GetFullPath($TargetItem.Target)
       $ExpectedTarget = [System.IO.Path]::GetFullPath($Source)
 
       if ($CurrentTarget -eq $ExpectedTarget)
@@ -119,7 +262,7 @@ function Install-Config
     New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
 
     $Timestamp = Get-Date -Format "yyyyMMddHHmmssffff"
-    $Backup = Join-Path $BackupDir "$Timestamp"
+    $Backup = Join-Path $BackupDir $Timestamp
 
     Move-Item -LiteralPath $Target -Destination $Backup
 
@@ -129,60 +272,6 @@ function Install-Config
   New-Item -ItemType SymbolicLink -Path $Target -Target $Source | Out-Null
 
   Write-Host "$Name linked." -ForegroundColor Green
-}
-
-
-# ----------------------------------------
-# Nerd Font
-# ----------------------------------------
-
-$FontName = "JetBrainsMono"
-
-# Oh My Posh の確認
-$OhMyPosh = Get-Command oh-my-posh -ErrorAction SilentlyContinue
-
-if (!$OhMyPosh)
-{
-  throw "Oh My Posh is not installed. Please install it first."
-}
-
-# フォントのインストール状況を確認
-$FontRegistryPaths = @(
-  "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts",
-  "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
-)
-
-$FontInstalled = $false
-
-foreach ($RegistryPath in $FontRegistryPaths)
-{
-  if (Test-Path $RegistryPath)
-  {
-    $FontNames = (Get-ItemProperty $RegistryPath).PSObject.Properties.Name
-
-    if ($FontNames -match "JetBrainsMono")
-    {
-      $FontInstalled = $true
-      break
-    }
-  }
-}
-
-if ($FontInstalled)
-{
-  Write-Host "JetBrainsMono Nerd Font already installed." -ForegroundColor DarkGray
-} else
-{
-  Write-Host "Installing JetBrainsMono Nerd Font..." -ForegroundColor Cyan
-
-  & $OhMyPosh.Source font install $FontName
-
-  if ($LASTEXITCODE -ne 0)
-  {
-    throw "Failed to install JetBrainsMono Nerd Font."
-  }
-
-  Write-Host "JetBrainsMono Nerd Font installed." -ForegroundColor Green
 }
 
 
@@ -198,6 +287,7 @@ Install-Config `
   -Target (Join-Path $ZedDir "settings.json") `
   -Name "zed/settings.json"
 
+
 # ----------------------------------------
 # Windows Terminal configuration
 # ----------------------------------------
@@ -212,8 +302,11 @@ Install-Config `
   -Target $WindowsTerminalTarget `
   -Name "windows-terminal/settings.json"
 
+
 # ----------------------------------------
 # Complete
 # ----------------------------------------
 
+Write-Host ""
 Write-Host "Installation completed!" -ForegroundColor Cyan
+Write-Host "Restart Windows Terminal and launch PowerShell 7." -ForegroundColor Yellow
