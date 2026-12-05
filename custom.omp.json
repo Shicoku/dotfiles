@@ -8,6 +8,15 @@
       "alignment": "left",
       "segments": [
         {
+          "type": "session",
+          "style": "diamond",
+          "foreground": "#ECEFF4",
+          "background": "#A3BE8C",
+          "leading_diamond": "\ue0b6",
+          "trailing_diamond": "\ue0b0",
+          "template": " {{ if .SSHSession }}󰢹 {{ .UserName }}@{{ .HostName }}{{ end }} "
+        },
+        {
           "type": "path",
           "style": "{{ if .Segments.Git }}powerline{{ else }}diamond{{ end }}",
           "foreground": "#ECEFF4",
