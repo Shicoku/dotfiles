@@ -13,7 +13,7 @@
           "foreground": "#ECEFF4",
           "background": "#A3BE8C",
           "leading_diamond": "\ue0b6",
-          "trailing_diamond": "\ue0b0",
+          "trailing_diamond": "\ue0b4",
           "template": " {{ if .SSHSession }}󰢹 {{ .UserName }}@{{ .HostName }}{{ end }} "
         },
         {
