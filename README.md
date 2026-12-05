@@ -7,7 +7,7 @@
 - 共通エイリアス・便利関数
 - Zed のエディタ設定
 - Windows Terminal の設定
-- Oh My Posh / Starship のプロンプト設定
+- Oh My Posh のプロンプト設定
 - Nerd Font の自動インストール
 - Zsh の便利なプラグイン
 - セットアップスクリプトによる設定の自動適用
@@ -19,8 +19,8 @@
 | Environment  | Shell      | Terminal         | Prompt     | Status |
 | ------------ | ---------- | ---------------- | ---------- | ------ |
 | Windows      | PowerShell | Windows Terminal | Oh My Posh | 対応   |
-| WSL          | Bash / Zsh | 任意             | Starship   | 対応   |
-| Raspberry Pi | Zsh        | 任意             | Starship   | 対応   |
+| WSL          | Bash / Zsh | 任意             | Oh My Posh | 対応   |
+| Raspberry Pi | Zsh        | 任意             | Oh My Posh | 対応   |
 
 ## Managed tools
 
@@ -32,7 +32,6 @@
 | Zsh              | `.zshrc`          |
 | Windows Terminal | `settings.json`   |
 | Oh My Posh       | `custom.omp.json` |
-| Starship         | `starship.toml`   |
 | Zed              | Settings / Keymap |
 | Nerd Font        | JetBrainsMono NFM |
 
@@ -124,21 +123,7 @@ APT からインストールします。
 sudo apt install zsh-autosuggestions zsh-syntax-highlighting -y
 ```
 
-#### 4. Starship のインストール
-
-公式インストールスクリプトを使用します。
-
-```bash
-curl -sS https://starship.rs/install.sh | sh
-```
-
-インストールを確認します。
-
-```bash
-starship --version
-```
-
-#### 5. デフォルトシェルの変更
+#### 4. デフォルトシェルの変更
 
 Zsh をデフォルトのシェルに設定します。
 
@@ -154,7 +139,7 @@ chsh -s "$(which zsh)"
 echo $SHELL
 ```
 
-#### 6. dotfiles の適用
+#### 5. dotfiles の適用
 
 ```bash
 cd ~/dotfiles
@@ -163,7 +148,7 @@ bash scripts/install-linux.sh
 
 ※ セットアップスクリプトは Bash で実行してください。Zsh から実行する場合も `bash` コマンドを使用します。
 
-#### 7. 設定の再読み込み
+#### 6. 設定の再読み込み
 
 Zsh を使用している場合：
 
@@ -177,7 +162,7 @@ Bash の場合：
 source ~/.bashrc
 ```
 
-Starship のプロンプトと Zsh プラグインが有効になっていることを確認してください。
+Oh My Posh の `custom.omp.json` プロンプトと Zsh プラグインが有効になっていることを確認してください。
 
 ## Backup
 
@@ -199,7 +184,7 @@ Windows・Linux ともに同じディレクトリ名を使用します。
 - API キー、トークン、パスワードなどの機密情報はリポジトリに含めないでください。
 - シンボリックリンクを使用するため、セットアップ先の環境に応じた権限や設定が必要です。
 - Windows のセットアップでは PowerShell 7、Oh My Posh、JetBrainsMono Nerd Font を自動インストールします。
-- Linux 系の環境では Starship を使用します。
+- Linux 系の環境では Oh My Posh と `custom.omp.json` を使用します。
 - Zsh のプラグインは OS のパッケージマネージャーから別途インストールする必要があります。
 - 設定ファイルの変更は、各ツールの動作に影響する場合があります。
 

@@ -42,5 +42,5 @@ function croot
 }
 
 # Oh My Posh
-$ompConfig = Join-Path $PSScriptRoot "themes/custom.omp.json"
+$ompConfig = Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) "custom.omp.json"
 oh-my-posh init pwsh --config $ompConfig | Invoke-Expression
