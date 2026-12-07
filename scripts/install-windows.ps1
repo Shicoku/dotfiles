@@ -6,8 +6,22 @@ $BackupRoot = Join-Path $HOME ".dotfiles-backup"
 
 Write-Host "Installing dotfiles for Windows..." -ForegroundColor Cyan
 
+
 # ----------------------------------------
-# Package installation
+# PATH utility
+# ----------------------------------------
+
+function Update-SessionPath
+{
+  $MachinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
+  $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
+
+  $env:PATH = "$MachinePath;$UserPath"
+}
+
+
+# ----------------------------------------
+# WinGet installation
 # ----------------------------------------
 
 $Winget = Get-Command winget -ErrorAction SilentlyContinue
@@ -48,11 +62,7 @@ function Install-WingetPackage
     throw "Failed to install $Id."
   }
 
-  # PATHを再読み込み
-  $MachinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
-  $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
-
-  $env:PATH = "$MachinePath;$UserPath"
+  Update-SessionPath
 
   if (!(Get-Command $Command -ErrorAction SilentlyContinue))
   {
@@ -71,6 +81,70 @@ Install-WingetPackage `
 Install-WingetPackage `
   -Id "JanDeDobbeleer.OhMyPosh" `
   -Command "oh-my-posh"
+
+
+# ----------------------------------------
+# Scoop installation
+# ----------------------------------------
+
+if (!(Get-Command scoop -ErrorAction SilentlyContinue))
+{
+  Write-Host "Installing Scoop..." -ForegroundColor Cyan
+
+  Set-ExecutionPolicy `
+    -ExecutionPolicy RemoteSigned `
+    -Scope CurrentUser `
+    -Force
+
+  irm get.scoop.sh | iex
+
+  Update-SessionPath
+
+  if (!(Get-Command scoop -ErrorAction SilentlyContinue))
+  {
+    throw "Failed to install Scoop."
+  }
+
+  Write-Host "Scoop installed." -ForegroundColor Green
+} else
+{
+  Write-Host "Scoop already installed." -ForegroundColor DarkGray
+}
+
+function Install-ScoopPackage
+{
+  param(
+    [Parameter(Mandatory)]
+    [string]$Name,
+
+    [Parameter(Mandatory)]
+    [string]$Command
+  )
+
+  if (Get-Command $Command -ErrorAction SilentlyContinue)
+  {
+    Write-Host "$Name already installed." -ForegroundColor DarkGray
+    return
+  }
+
+  Write-Host "Installing $Name..." -ForegroundColor Cyan
+
+  & scoop install $Name
+
+  Update-SessionPath
+
+  if (!(Get-Command $Command -ErrorAction SilentlyContinue))
+  {
+    throw "Failed to install $Name."
+  }
+
+  Write-Host "$Name installed." -ForegroundColor Green
+}
+
+# Silicon
+Install-ScoopPackage `
+  -Name "silicon" `
+  -Command "silicon"
 
 
 # ----------------------------------------
@@ -273,6 +347,26 @@ function Install-Config
 
   Write-Host "$Name linked." -ForegroundColor Green
 }
+
+
+# ----------------------------------------
+# Silicon configuration
+# ----------------------------------------
+
+$SiliconSource = Join-Path $Dotfiles "shared/silicon/config"
+$SiliconTarget = & silicon --config-file
+
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($SiliconTarget))
+{
+  throw "Failed to locate Silicon configuration file."
+}
+
+$SiliconTarget = $SiliconTarget.Trim()
+
+Install-Config `
+  -Source $SiliconSource `
+  -Target $SiliconTarget `
+  -Name "silicon/config"
 
 
 # ----------------------------------------
