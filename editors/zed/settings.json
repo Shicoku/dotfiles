@@ -31,6 +31,10 @@
       "type": "registry",
     },
   },
+  "edit_predictions": {
+    "provider": "copilot",
+    "mode": "eager",
+  },
   "base_keymap": "VSCode",
   "ui_font_size": 16,
   "ui_font_family": "JetBrains Mono",
